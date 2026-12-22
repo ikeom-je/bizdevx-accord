@@ -1,7 +1,7 @@
 import { test, expect } from "vitest";
-import { gateState, validateApproval } from "./gate";
+import { gateState, validateApproval, type Gate } from "./gate";
 
-const gate = { id: "G1", kind: "approval" as const, approverRoles: ["business_owner"], regressionChecks: ["人間が成果物を直接書いていないか"] };
+const gate: Gate = { id: "G1", kind: "approval" as const, approverRoles: ["business_owner"], regressionChecks: ["人間が成果物を直接書いていないか"] };
 
 test("approvalゲート: チェックリスト未完了なら blocked", () => {
   const s = gateState(gate, { checklistDone: false, approvals: [] , requiredApprovers: ["m1"]});
@@ -17,7 +17,7 @@ test("approvalゲート: 必要承認者全員のapproveで通過可能", () => 
 
 test("追加通過条件(requires)が未充足なら承認が揃っていても blocked", () => {
   // G1 の requires: [scope_ledger]。services 層が「スコープ台帳に1件以上登録済みか」を評価して渡す
-  const g1 = { ...gate, requires: ["scope_ledger"] };
+  const g1: Gate = { ...gate, requires: ["scope_ledger"] };
   const ok = { approverId: "m1", decision: "approve" as const };
   const s = gateState(g1, { checklistDone: true, approvals: [ok], requiredApprovers: ["m1"], unmetRequires: ["scope_ledger"] });
   expect(s.passable).toBe(false);
